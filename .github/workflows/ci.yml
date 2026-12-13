@@ -73,8 +73,8 @@ jobs:
         with:
           skip-existing: true
 
-  deploy:
-    name: Deploy documentation to GitHub Pages
+  pages:
+    name: Build documentation
     needs: build
     # Deploy the default branch of every repository, including forks.
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -83,12 +83,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     env:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
@@ -133,10 +127,27 @@ jobs:
           token: ${{ secrets.PAGES_TOKEN || github.token }}
       - name: Build documentation
         run: mkdocs build
+      # Upload and deploy intentionally run in separate jobs: deploy-pages
+      # sometimes does not see the artifact when both steps share a job.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  deploy:
+    name: Deploy documentation to GitHub Pages
+    needs: pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
