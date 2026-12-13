@@ -1,27 +1,61 @@
-name: ci 
-on: [push]
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
+  test:
+    name: Test plugin (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[test]"
+      - run: pytest
+
   build:
     name: Build plugin
+    needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
         with:
-          python-version: 3.x
-      - run: pip install setuptools
-      - run: python setup.py sdist
+          # setuptools-scm needs the full history and tags for the version number
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install build
+      - run: python -m build
       - name: Archive plugin
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
-          path: dist
+          path: dist/
 
   release:
     name: Upload release to PyPI
     needs: build
+    # Only the canonical repository may publish. Forks can never reach PyPI,
+    # even if they push a tag.
+    if: >-
+      github.repository == 'daxcore/mkdocs-obsidian-interactive-graph-plugin' &&
+      startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -30,38 +64,79 @@ jobs:
       id-token: write
     steps:
       - name: Download Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist
-      - name: List
-        run: |
-          ls dist
       - name: Publish package distributions to PyPI
-        if: startsWith(github.ref, 'refs/tags')
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
 
   deploy:
-    needs: release
+    name: Deploy documentation to GitHub Pages
+    needs: build
+    # Deploy the default branch of every repository, including forks.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Configure Git Credentials
-        run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: 3.x
-      - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV 
-      - uses: actions/cache@v4
+          python-version: "3.13"
+          cache: pip
+      - name: Download Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: echo "cache_id=$(date --utc '+%V')" >> "$GITHUB_ENV"
+      - name: Configure deployment URLs
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          if [ "$REPO" = "$OWNER.github.io" ]; then
+            echo "SITE_URL=https://$OWNER.github.io/" >> "$GITHUB_ENV"
+          else
+            echo "SITE_URL=https://$OWNER.github.io/$REPO/" >> "$GITHUB_ENV"
+          fi
+          echo "REPO_URL=https://github.com/$GITHUB_REPOSITORY/" >> "$GITHUB_ENV"
+          echo "EDIT_URI=blob/$DEFAULT_BRANCH/docs/ObsidianVault/" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
         with:
           key: mkdocs-material-${{ env.cache_id }}
           path: .cache
           restore-keys: |
             mkdocs-material-
-      - run: pip install mkdocs-material
-      - run: pip install -r requirements.txt --upgrade
-      - run: mkdocs gh-deploy --force
+      - run: pip install -r requirements.txt
+      - name: Install built plugin
+        run: pip install dist/*.whl
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v6
+        with:
+          # A personal access token (with Pages write permission) is required to
+          # enable Pages automatically. Without it, enable Pages manually once:
+          # Settings -> Pages -> Source: GitHub Actions
+          enablement: ${{ secrets.PAGES_TOKEN != '' }}
+          token: ${{ secrets.PAGES_TOKEN || github.token }}
+      - name: Build documentation
+        run: mkdocs build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
