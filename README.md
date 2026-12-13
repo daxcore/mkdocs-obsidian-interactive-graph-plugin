@@ -61,7 +61,30 @@ After the first successful run your documentation is available at `https://<your
 **PyPI:** The release job only runs in the upstream repository `daxcore/mkdocs-obsidian-interactive-graph-plugin` and only for tags. In a fork it is skipped, so pushing branches or tags will never publish anything to PyPI.
 
 # Docker
-Adapt the `.env` and `mkdocs.yml` files to your needs. `DEV=ON` will rebuild the `mkdocs-obsidian-interactive-graph-plugin` from local files. If `DEV != ON` the upstream packages of PyPI will be used. Build and start the Docker container via `docker compose up --build [-d]`.
+Prebuilt images are published to the [GitHub Container Registry](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/pkgs/container/mkdocs-obsidian-interactive-graph-plugin) on every release, so the image does not have to be built locally:
+
+```sh
+docker run --rm -p 8000:8000 ghcr.io/daxcore/mkdocs-obsidian-interactive-graph-plugin:latest
+```
+
+The image contains this documentation, so the command above serves it at http://localhost:8000. Images are tagged `latest`, `<major>.<minor>` and the full version, e.g. `0.4.0`.
+
+To serve your own documentation, adapt `.env` (port) and `mkdocs.yml`, then pull the image and start the container:
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+`compose.yml` mounts `mkdocs.yml` and `docs/` from the checkout into the published image.
+
+For development, build the image from the local sources instead:
+
+```sh
+docker compose -f compose.yml -f compose.dev.yml up --build
+```
+
+`compose.dev.yml` sets `DEV=ON`, which installs the plugin from the local checkout instead of PyPI. Without `DEV=ON` the image installs the released plugin from PyPI.
 
 # Limitations
 There is a bug in ECharts library in pinch to zoom feature (https://github.com/apache/echarts/pull/21068), but it seems like they will not fix it. Anybody can fix it by its own, by downloading the current version of the javascript library and patching via diff of the pull-request and use this in the mkdocs configuration. May another good idea could be, to not use the ECharts library... There is another project like this, that uses D3 library instead of ECharts: https://github.com/develmusa/mkdocs-network-graph-plugin including some more improvements.
