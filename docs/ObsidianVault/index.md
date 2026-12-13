@@ -2,24 +2,25 @@
 ## Interactive Graph for Material for MkDocs
 
 Plugin for Material for #MkDocs to draw an interactive graph like Obsidian.
-The graph inside the sidebar is just available for non-mobile website. The modal view via the button next to the light/dark mode switch shall work on all devices.
+The graph inside the sidebar is only available on non-mobile websites. The modal view via the button next to the light/dark mode switch works on all devices.
 
-Source code located on Github [https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/){:target="\_blank"}.
+Source code located on GitHub [https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/){:target="\_blank"}.
 
-The interactive graph based on the Apache [[ECharts]] open-source project. There is an example setup of the javascript available.
-Feel free to adapt to your needs.
+The interactive graph is based on the Apache [[ECharts]] open-source project. There is an example setup of the JavaScript available.
+Feel free to adapt it to your needs.
 
-## Getting Started
+## Three ways to use this plugin
 
-All necessary information to setup the project are available under [[Installation]]. 
-The configuration for #MkDocs is described under [[Setup]].
+There are three ways to get an interactive graph into your documentation:
 
-It is also possible to use [[Docker]] for development reasons as well as for productive usage.
+1. **Variant 1 – Fork and deploy with GitHub Pages:** Fork this repository, add your pages and let the included workflow deploy them. See [[GitHubPages]].
+2. **Variant 2 – Fork and run with Docker Compose:** Fork or clone this repository and run the prebuilt Docker image with your own `mkdocs.yml` and `docs/`. See [[Docker]].
+3. **Variant 3 – Integrate into an existing MkDocs project:** Install the plugin from PyPI and add the configuration and assets to your project. See [[Installation]] and [[Setup]].
 
 ## Concept
 
-If you are interessted into the idea of the implementation, please have a look here [[Concept]].
+If you are interested in the idea of the implementation, please have a look here [[Concept]].
 
 ## References
 
-Also have a look at [[References]] that listed all projects used.
+Also have a look at [[References]] that lists all projects used.

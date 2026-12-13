@@ -1,48 +1,24 @@
 # Interactive Graph for Material for MkDocs
 Plugin for Material for MkDocs to draw an interactive graph like Obsidian.
-The graph inside the sidebar is just available for non-mobile website. The modal view via the button next to the light/dark mode switch shall work on all devices.
+The graph inside the sidebar is only available on non-mobile websites. The modal view via the button next to the light/dark mode switch works on all devices.
 
-Refer [Github Pages](https://daxcore.github.io/mkdocs-obsidian-interactive-graph-plugin/) for a **demonstration** of the interactive graph in Material for MkDocs.
+Refer to [GitHub Pages](https://daxcore.github.io/mkdocs-obsidian-interactive-graph-plugin/) for a **demonstration** of the interactive graph in Material for MkDocs.
 
 [![Build Status](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/actions/workflows/ci.yml)
 [![PyPI Version](https://img.shields.io/pypi/v/mkdocs-obsidian-interactive-graph-plugin)](https://pypi.org/project/mkdocs-obsidian-interactive-graph-plugin/)
 [![PyPi Downloads](https://img.shields.io/pypi/dm/mkdocs-obsidian-interactive-graph-plugin.svg)](https://pypi.org/project/mkdocs-obsidian-interactive-graph-plugin/)
 [![GitHub License](https://img.shields.io/github/license/daxcore/mkdocs-obsidian-interactive-graph-plugin)](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/blob/main/LICENSE)
 
-# Installation
-Available on [PyPI](https://pypi.org/project/mkdocs-obsidian-interactive-graph-plugin/).
-Install via `pip install mkdocs-obsidian-interactive-graph-plugin` or add it to your `requirements.txt`.
+# Three ways to use this plugin
+There are three ways to get an interactive graph into your documentation:
 
-# Usage
-## Setup in MkDocs
-Activate the plugin in `mkdocs.yml`, but **note** that this plugin has to be located before plugins that replace wikilinks by markdown links.
+| Variant | Best for | Approach |
+| --- | --- | --- |
+| [1: Fork and deploy with GitHub Pages](#variant-1-fork-and-deploy-with-github-pages) | Public documentation without local tooling | Fork this repository, add your pages and let the included workflow deploy them. |
+| [2: Fork and run with Docker Compose](#variant-2-fork-and-run-with-docker-compose) | Self-hosted documentation and local previews | Fork or clone this repository and run the prebuilt Docker image with your own `mkdocs.yml` and `docs/`. |
+| [3: Integrate into an existing MkDocs project](#variant-3-integrate-into-an-existing-mkdocs-project) | You already have a MkDocs site | Install the plugin from PyPI and add the configuration and assets to your project. |
 
-The graph is built from both Obsidian-style wikilinks and standard Markdown links, which can be mixed freely:
-
-- Obsidian: `[[Link#Anchor|Custom Text]]`
-- Markdown: `[Custom Text](Link)` or `[Custom Text](Link#Anchor)`
-- Relative Markdown: `[Custom Text](../Link)`
-
-Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true`, the default). For example, `[ECharts](../ECharts)` in `Usage/Setup.md` links to `Usage/ECharts.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
-```
-plugins:
-  - obsidian-interactive-graph
-
-extra_javascript:
-  - https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
-  - https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
-  - assets/javascripts/interactive_graph.js
-
-extra_css:
-  - assets/stylesheets/interactive_graph.css
-```
-
-## Graph Javascript by Apache ECharts
-A `interactive_graph.js` example can be downloaded from [here](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/javascripts/interactive_graph.js) and must be located into the docs directory under `docs/YourSiteName/assets/javascripts/interactive_graph.js`.
-
-Beginning from version `0.3.0` the default graph inside the sidebar was minimized to edges related to the current page only. The previous behavior can be restored by setting `global` to `true` at line `draw_graph_sidebar(myChart, global=false)` at top of javascript file.
-
-# Own Documentation on GitHub Pages via Fork
+# Variant 1: Fork and deploy with GitHub Pages
 The easiest way to get your own documentation online is to fork this repository and use the included GitHub Actions workflow to deploy it to GitHub Pages. The site URL, repository URL and "edit" links are derived automatically from your fork and its default branch, so no changes to `mkdocs.yml` are required:
 
 1. Fork the repository.
@@ -60,31 +36,82 @@ After the first successful run your documentation is available at `https://<your
 
 **PyPI:** The release job only runs in the upstream repository `daxcore/mkdocs-obsidian-interactive-graph-plugin` and only for tags. In a fork it is skipped, so pushing branches or tags will never publish anything to PyPI.
 
-# Docker
-Prebuilt images are published to the [GitHub Container Registry](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/pkgs/container/mkdocs-obsidian-interactive-graph-plugin) on every release, so the image does not have to be built locally:
+# Variant 2: Fork and run with Docker Compose
+Prebuilt images are published to the [GitHub Container Registry](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/pkgs/container/mkdocs-obsidian-interactive-graph-plugin) on every release, so the image does not have to be built locally.
+
+## Quick start
+The image contains this documentation. To try it out without any local files:
 
 ```sh
 docker run --rm -p 8000:8000 ghcr.io/daxcore/mkdocs-obsidian-interactive-graph-plugin:latest
 ```
 
-The image contains this documentation, so the command above serves it at http://localhost:8000. Images are tagged `latest`, `<major>.<minor>` and the full version, e.g. `0.4.0`.
+The documentation is then served at http://localhost:8000. Images are tagged `latest`, `<major>.<minor>` and the full version, e.g. `0.4.0`.
 
-To serve your own documentation, adapt `.env` (port) and `mkdocs.yml`, then pull the image and start the container:
+## Use your own documentation
+Fork or clone this repository, then:
+
+1. Put your Markdown files (e.g. an Obsidian vault) into `docs/ObsidianVault/`.
+2. Adapt `mkdocs.yml` to your site.
+3. Adapt `.env` if you want to change the address or port (`IP` and `PORT`, default `0.0.0.0:8000`).
+
+Then pull the image and start the container:
 
 ```sh
 docker compose pull
 docker compose up -d
 ```
 
-`compose.yml` mounts `mkdocs.yml` and `docs/` from the checkout into the published image.
+`compose.yml` mounts `mkdocs.yml` and `docs/` from the checkout read-only into the published image, so the container always serves the local pages and configuration. Stop it with `docker compose down`.
 
-For development, build the image from the local sources instead:
+## Development
+To build the image from the local sources instead of using the published one:
 
 ```sh
 docker compose -f compose.yml -f compose.dev.yml up --build
 ```
 
 `compose.dev.yml` sets `DEV=ON`, which installs the plugin from the local checkout instead of PyPI. Without `DEV=ON` the image installs the released plugin from PyPI.
+
+# Variant 3: Integrate into an existing MkDocs project
+Use this variant if you already have a MkDocs project and only want to add the plugin.
+
+## Installation
+Available on [PyPI](https://pypi.org/project/mkdocs-obsidian-interactive-graph-plugin/).
+Install via `pip install mkdocs-obsidian-interactive-graph-plugin` or add it to your `requirements.txt`.
+
+## Usage
+### Setup in MkDocs
+Activate the plugin in `mkdocs.yml`, but **note** that this plugin has to be located before plugins that replace wikilinks by markdown links.
+
+The graph is built from both Obsidian-style wikilinks and standard Markdown links, which can be mixed freely:
+
+- Obsidian: `[[Link#Anchor|Custom Text]]`
+- Markdown: `[Custom Text](Link)` or `[Custom Text](Link#Anchor)`
+- Relative Markdown: `[Custom Text](../Link)`
+
+Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true`, the default). For example, `[ECharts](../ECharts)` in `Usage/Setup.md` links to `Usage/ECharts.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
+
+```yaml
+plugins:
+  - obsidian-interactive-graph
+
+extra_javascript:
+  - https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
+  - https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
+  - assets/javascripts/interactive_graph.js
+
+extra_css:
+  - assets/stylesheets/interactive_graph.css
+```
+
+### Graph JavaScript by Apache ECharts
+Download [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/javascripts/interactive_graph.js) and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/stylesheets/interactive_graph.css), then place them in your documentation directory:
+
+- `docs/YourSiteName/assets/javascripts/interactive_graph.js`
+- `docs/YourSiteName/assets/stylesheets/interactive_graph.css`
+
+Beginning from version `0.3.0` the default graph inside the sidebar was minimized to edges related to the current page only. The previous behavior can be restored by setting `global` to `true` at line `draw_graph_sidebar(myChart, global=false)` at top of the JavaScript file.
 
 # Limitations
 There is a bug in ECharts library in pinch to zoom feature (https://github.com/apache/echarts/pull/21068), but it seems like they will not fix it. Anybody can fix it by its own, by downloading the current version of the javascript library and patching via diff of the pull-request and use this in the mkdocs configuration. May another good idea could be, to not use the ECharts library... There is another project like this, that uses D3 library instead of ECharts: https://github.com/develmusa/mkdocs-network-graph-plugin including some more improvements.

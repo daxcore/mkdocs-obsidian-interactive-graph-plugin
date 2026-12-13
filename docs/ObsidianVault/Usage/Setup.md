@@ -1,11 +1,20 @@
 # Setup
+
+This page belongs to [[Installation|Variant 3]], the manual integration into an existing MkDocs project.
+
 ## Setup in MkDocs
 
-Activate the plugin in `mkdocs.yml`, but **note** that this plugin has to be located **before** plugins, that replace wikilinks by markdown links.
+Activate the plugin in `mkdocs.yml`, but **note** that this plugin has to be located **before** plugins that replace wikilinks by markdown links.
 
-Both Obsidian wikilinks (`[[Link#Anchor|Custom Text]]`) and standard Markdown links (`[Custom Text](Link)`) are supported and can be mixed. Relative Markdown links follow MkDocs URLs, e.g. `[ECharts](../ECharts)` from `Usage/Setup.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
+The graph is built from both Obsidian-style wikilinks and standard Markdown links, which can be mixed freely:
 
-```
+- Obsidian: `[[Link#Anchor|Custom Text]]`
+- Markdown: `[Custom Text](Link)` or `[Custom Text](Link#Anchor)`
+- Relative Markdown: `[Custom Text](../Link)`
+
+Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true`, the default). For example, `[ECharts](../ECharts)` in `Usage/Setup.md` links to `Usage/ECharts.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
+
+```yaml
 plugins:
   - obsidian-interactive-graph
 
@@ -17,3 +26,5 @@ extra_javascript:
 extra_css:
   - assets/stylesheets/interactive_graph.css
 ```
+
+The required JavaScript and CSS files are described in [[ECharts]].
