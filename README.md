@@ -15,7 +15,15 @@ Install via `pip install mkdocs-obsidian-interactive-graph-plugin` or add it to 
 
 # Usage
 ## Setup in MkDocs
-Activate the plugin in `mkdocs.yml`, but **note** that this plugin has to be located before plugins, that replace wikilinks by markdown links. Currently just wikilinks like `[[Link#Anchor|Custom Text]]` are supported.
+Activate the plugin in `mkdocs.yml`, but **note** that this plugin has to be located before plugins that replace wikilinks by markdown links.
+
+The graph is built from both Obsidian-style wikilinks and standard Markdown links, which can be mixed freely:
+
+- Obsidian: `[[Link#Anchor|Custom Text]]`
+- Markdown: `[Custom Text](Link)` or `[Custom Text](Link#Anchor)`
+- Relative Markdown: `[Custom Text](../Link)`
+
+Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true`, the default). For example, `[ECharts](../ECharts)` in `Usage/Setup.md` links to `Usage/ECharts.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
 ```
 plugins:
   - obsidian-interactive-graph

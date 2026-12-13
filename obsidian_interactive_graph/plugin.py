@@ -9,12 +9,26 @@ from mkdocs.structure.pages import Page as MkDocsPage
 from mkdocs.structure.nav import Navigation as MkDocsNav
 
 
+# Obsidian: [[Link#Anchor|Custom Text]]
+# Markdown: [Custom Text](Link), [Custom Text](<Link With Spaces> "Title")
+LINK_PATTERN = re.compile(
+    r"(?<!\!)\[\[(?P<obsidianlink>[^\|^\]\#]+)(?:.*?)\]\]"
+    r"|(?<!\!)\[[^\]]*\]\("
+    r"\s*(?:<(?P<markdownlink_angle>[^>]+)>|(?P<markdownlink>[^)\s#]+))"
+    r"(?:#[^)\s]*)?"
+    r"(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?"
+    r"\s*\)"
+)
+EXTERNAL_LINK_PATTERN = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//|#)")
+
+
 class ObsidianInteractiveGraphPlugin(BasePlugin):
     def __init__(self):
         super().__init__()
         self.logger = get_plugin_logger(__name__)
         self.nodes = {}
         self.site_path = ""
+        self.use_directory_urls = True
         self.current_id = 0
         self.data = json.loads('{ "nodes": [], "links": [] }')
 
@@ -50,11 +64,42 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
                 "is_index": page.is_index
             }
 
+    def resolve_link(self, page_path: str, link: str, as_directory: bool) -> str:
+        # 1st: link to global page if exists
+        target = self.page_if_exists(link)
+        if target is not None:
+            return target
+
+        # 2nd: search relative to the current page. Markdown links follow MkDocs
+        # URLs, where the current page is a directory (use_directory_urls).
+        base = page_path + "/" if as_directory else page_path
+        candidate = self.get_path(base, link)
+        if candidate in self.nodes:
+            return candidate
+        target = self.page_if_exists(candidate)
+        if target is not None:
+            return target
+
+        # 3rd: find something that matches: shortest path depth
+        return find_best_target(self.nodes, link)
+
     def parse_markdown(self, markdown: str, page: MkDocsPage):
-        # wikilinks: [[Link#Anchor|Custom Text]], just the link is needed
-        WIKI_PATTERN = re.compile(r"(?<!\!)\[\[(?P<wikilink>[^\|^\]^\#]{1,})(?:.*?)\]\]")
-        for match in re.finditer(WIKI_PATTERN, markdown):
-            wikilink = match.group('wikilink')
+        # Obsidian: [[Link#Anchor|Custom Text]]
+        # Markdown: [Custom Text](Link), [Custom Text](<Link With Spaces> "Title")
+        for match in LINK_PATTERN.finditer(markdown):
+            obsidian_link = match.group("obsidianlink")
+            markdown_link = match.group("markdownlink") or match.group("markdownlink_angle")
+            if markdown_link is not None:
+                # Angle-bracket destinations may include an anchor.
+                markdown_link = markdown_link.split("#", 1)[0]
+            wikilink = obsidian_link or markdown_link
+            if not wikilink:
+                continue
+
+            # Markdown links may point to external URLs or non-page assets,
+            # which are not part of the page graph.
+            if markdown_link is not None and EXTERNAL_LINK_PATTERN.match(markdown_link):
+                continue
 
             # get the nodes key
             page_path = self.get_page_path(page)
@@ -66,15 +111,17 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
             if wikilink == "index" and self.nodes[page_path]["is_index"]:
                 target_page_path = page_path
             else:
-                # 1st: link to global page if exists
-                # 2nd: search relative
-                wikilink = self.page_if_exists(wikilink) or self.page_if_exists(self.get_path(page_path, wikilink)) or wikilink
-
-                # find something that matches: shortest path depth
-                target_page_path = find_best_target(self.nodes, wikilink)
+                target_page_path = self.resolve_link(
+                    page_path,
+                    wikilink,
+                    as_directory=markdown_link is not None and self.use_directory_urls,
+                )
 
             if target_page_path == "":
-                self.logger.warning(page.file.src_uri + ": no target page found for wikilink: " + wikilink)
+                # Only warn for unresolved Obsidian links; unresolved Markdown
+                # links are commonly external links or assets.
+                if obsidian_link is not None:
+                    self.logger.warning(page.file.src_uri + ": no target page found for wikilink: " + wikilink)
                 continue
 
             link = {
@@ -104,6 +151,7 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
 
     def on_config(self, config: MkDocsConfig, **kwargs):
         self.site_path = config.site_name + "/"
+        self.use_directory_urls = getattr(config, "use_directory_urls", True)
 
     def on_nav(self, nav: MkDocsNav, files: MkDocsFiles, config: MkDocsConfig, **kwargs):
         self.collect_pages(nav, config)
