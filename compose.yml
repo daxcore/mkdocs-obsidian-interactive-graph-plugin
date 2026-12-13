@@ -1,12 +1,8 @@
 services:
   mkdocs:
-    build:
-      context: .
-      args:
-        - DEV=$DEV
-      network: host
+    image: ghcr.io/daxcore/mkdocs-obsidian-interactive-graph-plugin:latest
     restart: unless-stopped
-    ports: 
+    ports:
       - $IP:$PORT:8000
     volumes:
       - ./mkdocs.yml:/notes/mkdocs.yml:ro

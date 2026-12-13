@@ -1,0 +1,7 @@
+services:
+  mkdocs:
+    build:
+      context: .
+      args:
+        - DEV=ON
+      network: host
