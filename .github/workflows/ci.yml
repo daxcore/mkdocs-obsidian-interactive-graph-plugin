@@ -73,6 +73,63 @@ jobs:
         with:
           skip-existing: true
 
+  docker:
+    name: Publish Docker image
+    needs: release
+    # Like PyPI, only the canonical repository publishes images, and only for
+    # tags. The release job has already uploaded the same version to PyPI.
+    if: >-
+      github.repository == 'daxcore/mkdocs-obsidian-interactive-graph-plugin' &&
+      startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for the release on PyPI
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS "https://pypi.org/pypi/mkdocs-obsidian-interactive-graph-plugin/$VERSION/json" > /dev/null; then
+              exit 0
+            fi
+            echo "PyPI does not serve $VERSION yet (attempt $attempt/30)"
+            sleep 10
+          done
+          exit 1
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      # GitHub creates the package as private. Set its visibility to public
+      # once in the package settings so the image can be pulled anonymously.
+      - name: Build and push image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            PLUGIN_VERSION=${{ github.ref_name }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
   pages:
     name: Build documentation
     needs: build
