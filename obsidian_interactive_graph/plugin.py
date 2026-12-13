@@ -24,7 +24,7 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
         self.current_id += 1
         return current_id
 
-    def get_path(self, base: str, *argv: list[str]) -> str:
+    def get_path(self, base: str, *argv: str) -> str:
         from urllib.parse import urljoin
         result = base
         for path in argv:
@@ -34,7 +34,7 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
     def get_page_path(self, page: MkDocsPage) -> str:
         return self.get_path(self.site_path, page.file.src_uri).replace(".md", "")
 
-    def page_if_exists(self, page: str) -> str:
+    def page_if_exists(self, page: str) -> str | None:
         page = self.get_path(self.site_path, page)
         return page if page in self.nodes else None
 
@@ -118,8 +118,9 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
 def find_best_target(nodes, wikilink: str) -> str:
     abslen = None
     target_page_path = ""
+    pattern = re.compile(r"(.*" + re.escape(wikilink) + r"[^/]*$)")
     for k in nodes.keys():
-        for _ in re.finditer(re.compile(r"(.*" + wikilink + r"[^/]*$)"), k):
+        if pattern.search(k):
             curlen = k.count('/')
             if abslen is None or curlen < abslen:
                 target_page_path = k
