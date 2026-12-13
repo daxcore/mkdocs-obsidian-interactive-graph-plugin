@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mkdocs-obsidian-interactive-graph-plugin"
+description = "A MkDocs plugin that draws an Obsidian-like interactive graph"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+  { name = "daxcore", email = "300ccda6-8d43-4f23-808e-961e653ff7d6@anonaddy.com" },
+]
+keywords = ["mkdocs", "mkdocs-plugin", "obsidian", "graph"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = ["mkdocs-material"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin"
+Repository = "https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin"
+"Bug Tracker" = "https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/issues"
+
+[project.entry-points."mkdocs.plugins"]
+obsidian-interactive-graph = "obsidian_interactive_graph.plugin:ObsidianInteractiveGraphPlugin"
+
+[tool.setuptools]
+packages = ["obsidian_interactive_graph"]
+include-package-data = false
+
+[tool.setuptools_scm]
