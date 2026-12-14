@@ -39,4 +39,4 @@ docker compose -f compose.yml -f compose.dev.yml up --build
 
 `compose.dev.yml` sets `DEV=ON`, which installs the plugin from the local checkout instead of PyPI. Without `DEV=ON` the image installs the released plugin from PyPI.
 
-The other ways to use the plugin are described in [[GitHubPages|Variant 1]] and [[Installation|Variant 3]].
+The other ways to use the plugin are described in [[1-GitHubPages|Variant 1]] and [[3-Installation|Variant 3]].

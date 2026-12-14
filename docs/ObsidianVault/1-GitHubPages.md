@@ -17,4 +17,4 @@ After the first successful run your documentation is available at `https://<your
 
 **PyPI:** The release job only runs in the upstream repository `daxcore/mkdocs-obsidian-interactive-graph-plugin` and only for tags. In a fork it is skipped, so pushing branches or tags will never publish anything to PyPI.
 
-The other ways to use the plugin are described in [[Docker|Variant 2]] and [[Installation|Variant 3]].
+The other ways to use the plugin are described in [[2-Docker|Variant 2]] and [[3-Installation|Variant 3]].

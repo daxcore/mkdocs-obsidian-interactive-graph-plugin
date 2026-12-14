@@ -1,6 +1,6 @@
 # Setup
 
-This page belongs to [[Installation|Variant 3]], the manual integration into an existing MkDocs project.
+This page belongs to [[3-Installation|Variant 3]], the manual integration into an existing MkDocs project.
 
 ## Setup in MkDocs
 
@@ -12,7 +12,7 @@ The graph is built from both Obsidian-style wikilinks and standard Markdown link
 - Markdown: `[Custom Text](Link)` or `[Custom Text](Link#Anchor)`
 - Relative Markdown: `[Custom Text](../Link)`
 
-Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true`, the default). For example, `[ECharts](../ECharts)` in `Usage/Setup.md` links to `Usage/ECharts.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
+Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true`, the default). For example, `[ECharts](../2-ECharts)` in `Usage/1-Setup.md` links to `Usage/2-ECharts.md`. The `.md` extension is not supported. External URLs and non-page assets are ignored.
 
 ```yaml
 plugins:
@@ -27,4 +27,4 @@ extra_css:
   - assets/stylesheets/interactive_graph.css
 ```
 
-The required JavaScript and CSS files are described in [[ECharts]].
+The required JavaScript and CSS files are described in [[2-ECharts|ECharts]].
