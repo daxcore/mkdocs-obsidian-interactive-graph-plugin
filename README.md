@@ -97,23 +97,28 @@ Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true
 ```yaml
 plugins:
   - obsidian-interactive-graph
-
-extra_javascript:
-  - https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
-  - https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
-  - assets/javascripts/interactive_graph.js
-
-extra_css:
-  - assets/stylesheets/interactive_graph.css
 ```
 
+That is all: the plugin injects its own JavaScript, stylesheet and the jQuery/ECharts dependencies. All settings are optional:
+
+```yaml
+plugins:
+  - obsidian-interactive-graph:
+      assets: true       # inject the bundled CSS/JS and libraries
+      global: false      # sidebar shows only the current page's neighbourhood
+      jquery_url: https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
+      echarts_url: https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
+```
+
+Set `assets: false` if you include the CSS/JS yourself. If a local `docs/.../assets/javascripts/interactive_graph.js` exists, the plugin uses it instead of the bundled one.
+
 ### Graph JavaScript by Apache ECharts
-Download [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/javascripts/interactive_graph.js) and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/stylesheets/interactive_graph.css), then place them in your documentation directory:
+The bundled [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/javascripts/interactive_graph.js) and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/stylesheets/interactive_graph.css) can be copied into your documentation directory to customize them:
 
 - `docs/YourSiteName/assets/javascripts/interactive_graph.js`
 - `docs/YourSiteName/assets/stylesheets/interactive_graph.css`
 
-Beginning from version `0.3.0` the default graph inside the sidebar was minimized to edges related to the current page only. The previous behavior can be restored by setting `global` to `true` at line `draw_graph_sidebar(myChart, global=false)` at top of the JavaScript file.
+Beginning from version `0.3.0` the default graph inside the sidebar was minimized to edges related to the current page only. Set `global: true` in the plugin configuration to restore the previous behavior.
 
 # Limitations
 There is a bug in ECharts library in pinch to zoom feature (https://github.com/apache/echarts/pull/21068), but it seems like they will not fix it. Anybody can fix it by its own, by downloading the current version of the javascript library and patching via diff of the pull-request and use this in the mkdocs configuration. May another good idea could be, to not use the ECharts library... There is another project like this, that uses D3 library instead of ECharts: https://github.com/develmusa/mkdocs-network-graph-plugin including some more improvements.

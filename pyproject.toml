@@ -7,7 +7,7 @@ name = "mkdocs-obsidian-interactive-graph-plugin"
 description = "A MkDocs plugin that draws an Obsidian-like interactive graph"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 authors = [
   { name = "daxcore", email = "300ccda6-8d43-4f23-808e-961e653ff7d6@anonaddy.com" },
 ]
@@ -18,6 +18,8 @@ classifiers = [
   "Intended Audience :: Information Technology",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -40,5 +42,11 @@ obsidian-interactive-graph = "obsidian_interactive_graph.plugin:ObsidianInteract
 [tool.setuptools]
 packages = ["obsidian_interactive_graph"]
 include-package-data = false
+
+[tool.setuptools.package-data]
+obsidian_interactive_graph = [
+  "assets/javascripts/*.js",
+  "assets/stylesheets/*.css",
+]
 
 [tool.setuptools_scm]

@@ -1,12 +1,25 @@
+from __future__ import annotations
+
 import json
 import os
 import re
 
+from mkdocs.config import config_options
 from mkdocs.config.defaults import MkDocsConfig
 from mkdocs.plugins import BasePlugin, get_plugin_logger
+from mkdocs.structure.files import File
 from mkdocs.structure.files import Files as MkDocsFiles
 from mkdocs.structure.pages import Page as MkDocsPage
 from mkdocs.structure.nav import Navigation as MkDocsNav
+
+
+# Assets shipped with the plugin, injected unless the docs provide their own
+ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
+JS_ASSET = "assets/javascripts/interactive_graph.js"
+JS_CONFIG_ASSET = "assets/javascripts/interactive_graph_config.js"
+CSS_ASSET = "assets/stylesheets/interactive_graph.css"
+DEFAULT_JQUERY_URL = "https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js"
+DEFAULT_ECHARTS_URL = "https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js"
 
 
 # Obsidian: [[Link#Anchor|Custom Text]]
@@ -23,6 +36,25 @@ EXTERNAL_LINK_PATTERN = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//|#)")
 
 
 class ObsidianInteractiveGraphPlugin(BasePlugin):
+    config_scheme = (
+        (
+            "assets",
+            config_options.Type(bool, default=True),
+        ),
+        (
+            "global",
+            config_options.Type(bool, default=False),
+        ),
+        (
+            "jquery_url",
+            config_options.Type(str, default=DEFAULT_JQUERY_URL),
+        ),
+        (
+            "echarts_url",
+            config_options.Type(str, default=DEFAULT_ECHARTS_URL),
+        ),
+    )
+
     def __init__(self):
         super().__init__()
         self.logger = get_plugin_logger(__name__)
@@ -30,6 +62,7 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
         self.site_path = ""
         self.use_directory_urls = True
         self.current_id = 0
+        self.inject_assets = False
         self.data = json.loads('{ "nodes": [], "links": [] }')
 
     @property
@@ -149,9 +182,83 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
         with open(filename, 'w') as file:
             json.dump(self.data, file, sort_keys=False, indent=2)
 
+    def create_config_js(self, config: MkDocsConfig):
+        filename = os.path.join(config["site_dir"], *JS_CONFIG_ASSET.split("/"))
+        os.makedirs(os.path.dirname(filename), exist_ok=True)
+        with open(filename, "w", encoding="utf-8") as file:
+            file.write(self.config_script())
+
     def on_config(self, config: MkDocsConfig, **kwargs):
         self.site_path = config.site_name + "/"
         self.use_directory_urls = getattr(config, "use_directory_urls", True)
+        self.inject_assets = False
+        if self.option("assets"):
+            self.prepare_assets(config)
+        return config
+
+    def on_files(self, files: MkDocsFiles, config: MkDocsConfig, **kwargs) -> MkDocsFiles:
+        if not self.inject_assets:
+            return files
+
+        files.append(
+            File.generated(
+                config,
+                CSS_ASSET,
+                abs_src_path=os.path.join(ASSETS_DIR, "stylesheets", "interactive_graph.css"),
+            )
+        )
+        files.append(
+            File.generated(
+                config,
+                JS_ASSET,
+                abs_src_path=os.path.join(ASSETS_DIR, "javascripts", "interactive_graph.js"),
+            )
+        )
+        return files
+
+    def option(self, name: str):
+        config = getattr(self, "config", None)
+        if not config:
+            return self.config_scheme_defaults().get(name)
+        value = config.get(name)
+        if value is None:
+            return self.config_scheme_defaults().get(name)
+        return value
+
+    def config_scheme_defaults(self) -> dict:
+        return {key: option.default for key, option in self.config_scheme}
+
+    def config_script(self) -> str:
+        settings = {"global": bool(self.option("global"))}
+        return "window.INTERACTIVE_GRAPH = " + json.dumps(settings) + ";\n"
+
+    def prepare_assets(self, config: MkDocsConfig):
+        docs_dir = getattr(config, "docs_dir", None)
+        extra_js = getattr(config, "extra_javascript", None)
+        extra_css = getattr(config, "extra_css", None)
+        if not docs_dir or extra_js is None or extra_css is None:
+            return
+
+        # a local copy is a customization, leave it and its includes alone
+        if os.path.exists(os.path.join(docs_dir, JS_ASSET)):
+            self.logger.info(
+                "found %s, using the local asset instead of the bundled one", JS_ASSET
+            )
+            return
+
+        # libraries first, so scripts already configured in the docs can use them
+        libraries = [
+            url
+            for url in (self.option("jquery_url"), self.option("echarts_url"))
+            if url and url not in extra_js
+        ]
+        extra_js[0:0] = libraries
+        for asset in (JS_CONFIG_ASSET, JS_ASSET):
+            if asset not in extra_js:
+                extra_js.append(asset)
+        if CSS_ASSET not in extra_css:
+            extra_css.append(CSS_ASSET)
+        self.inject_assets = True
 
     def on_nav(self, nav: MkDocsNav, files: MkDocsFiles, config: MkDocsConfig, **kwargs):
         self.collect_pages(nav, config)
@@ -161,6 +268,8 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
 
     def on_env(self, env, config: MkDocsConfig, files: MkDocsFiles):
         self.create_graph_json(config)
+        if self.inject_assets:
+            self.create_config_js(config)
 
 
 def find_best_target(nodes, wikilink: str) -> str:

@@ -1,12 +1,16 @@
 # ECharts
 ## Graph JavaScript by Apache ECharts
 
-Download [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/javascripts/interactive_graph.js){:target="\_blank"} and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/docs/ObsidianVault/assets/stylesheets/interactive_graph.css){:target="\_blank"}, then place them in your documentation directory:
+The plugin ships [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/javascripts/interactive_graph.js){:target="\_blank"} and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/stylesheets/interactive_graph.css){:target="\_blank"} and injects them automatically, so nothing has to be copied — see [[1-Setup|Setup]].
+
+To customize the graph, download both files and place them in your documentation directory:
 
 - `docs/YourSiteName/assets/javascripts/interactive_graph.js`
 - `docs/YourSiteName/assets/stylesheets/interactive_graph.css`
 
-Beginning from version `0.3.0` the default graph inside the sidebar was minimized to edges related to the current page only. The previous behavior can be restored by setting `global` to `true` at line `draw_graph_sidebar(myChart, global=false)` at top of the JavaScript file.
+A local copy is detected and used instead of the bundled one.
+
+Beginning from version `0.3.0` the default graph inside the sidebar was minimized to edges related to the current page only. Set `global: true` in the plugin configuration to restore the previous behavior.
 
 ## Live Editor
 

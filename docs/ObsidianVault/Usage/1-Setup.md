@@ -17,14 +17,17 @@ Relative Markdown links are resolved like MkDocs URLs (`use_directory_urls: true
 ```yaml
 plugins:
   - obsidian-interactive-graph
-
-extra_javascript:
-  - https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
-  - https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
-  - assets/javascripts/interactive_graph.js
-
-extra_css:
-  - assets/stylesheets/interactive_graph.css
 ```
 
-The required JavaScript and CSS files are described in [[2-ECharts|ECharts]].
+That is all: the plugin injects its own JavaScript, stylesheet and the jQuery/ECharts dependencies. All settings are optional:
+
+```yaml
+plugins:
+  - obsidian-interactive-graph:
+      assets: true       # inject the bundled CSS/JS and libraries
+      global: false      # sidebar shows only the current page's neighbourhood
+      jquery_url: https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
+      echarts_url: https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
+```
+
+Set `assets: false` if you include the CSS/JS yourself. A local `assets/javascripts/interactive_graph.js` in your documentation directory is detected and used instead of the bundled copy; see [[2-ECharts|ECharts]] for customizing the graph.

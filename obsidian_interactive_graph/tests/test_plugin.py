@@ -38,6 +38,99 @@ def test_on_config_sets_site_path():
     assert plugin.site_path == "Example page/"
 
 
+def make_config(tmp_path, **extra):
+    docs = tmp_path / "docs"
+    docs.mkdir(exist_ok=True)
+    config = SimpleNamespace(
+        site_name="Example page",
+        docs_dir=str(docs),
+        extra_javascript=[],
+        extra_css=[],
+    )
+    for key, value in extra.items():
+        setattr(config, key, value)
+    return config
+
+
+def test_on_config_injects_bundled_assets(tmp_path):
+    plugin = ObsidianInteractiveGraphPlugin()
+    config = make_config(tmp_path)
+
+    plugin.on_config(config)
+
+    assert plugin.inject_assets
+    assert config.extra_javascript == [
+        "https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js",
+        "https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js",
+        "assets/javascripts/interactive_graph_config.js",
+        "assets/javascripts/interactive_graph.js",
+    ]
+    assert config.extra_css == ["assets/stylesheets/interactive_graph.css"]
+
+
+def test_on_config_does_not_duplicate_existing_entries(tmp_path):
+    plugin = ObsidianInteractiveGraphPlugin()
+    config = make_config(tmp_path)
+    config.extra_javascript = [
+        "https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js"
+    ]
+    config.extra_css = ["assets/stylesheets/interactive_graph.css"]
+
+    plugin.on_config(config)
+
+    assert config.extra_javascript.count(
+        "https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js"
+    ) == 1
+    assert config.extra_css == ["assets/stylesheets/interactive_graph.css"]
+
+
+def test_on_config_keeps_local_assets(tmp_path):
+    local_js = tmp_path / "docs" / "assets" / "javascripts" / "interactive_graph.js"
+    local_js.parent.mkdir(parents=True)
+    local_js.write_text("// local copy", encoding="utf-8")
+    plugin = ObsidianInteractiveGraphPlugin()
+    config = make_config(tmp_path)
+
+    plugin.on_config(config)
+
+    assert not plugin.inject_assets
+    assert config.extra_javascript == []
+    assert config.extra_css == []
+
+
+def test_assets_can_be_disabled(tmp_path):
+    plugin = ObsidianInteractiveGraphPlugin()
+    plugin.config = {"assets": False}
+    config = make_config(tmp_path)
+
+    plugin.on_config(config)
+
+    assert not plugin.inject_assets
+    assert config.extra_javascript == []
+    assert config.extra_css == []
+
+
+def test_global_option_is_written_to_config_script():
+    plugin = ObsidianInteractiveGraphPlugin()
+    plugin.config = {"global": True}
+
+    assert json.loads(plugin.config_script().split("=", 1)[1].strip().rstrip(";")) == {
+        "global": True
+    }
+
+
+def test_create_config_js(tmp_path):
+    plugin = ObsidianInteractiveGraphPlugin()
+    plugin.config = {"global": True}
+
+    plugin.create_config_js({"site_dir": str(tmp_path)})
+
+    config_file = tmp_path / "assets" / "javascripts" / "interactive_graph_config.js"
+    text = config_file.read_text(encoding="utf-8")
+    assert json.loads(text.split("=", 1)[1].strip().rstrip(";")) == {"global": True}
+
+
+
 def test_id_increments():
     plugin = make_plugin()
     assert plugin.id == 0

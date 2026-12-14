@@ -1,5 +1,8 @@
+// optional settings injected by the plugin when the bundled assets are used
+var graph_settings = window.INTERACTIVE_GRAPH || {};
+
 // draw graph in sidebar, change global to true if prefered
-function draw_graph_sidebar(myChart, global=false) {
+function draw_graph_sidebar(myChart, global=graph_settings.global || false) {
   draw_graph(myChart, global)
 }
 
