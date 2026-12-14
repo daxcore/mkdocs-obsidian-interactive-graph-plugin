@@ -4,6 +4,8 @@ The graph inside the sidebar is only available on non-mobile websites. The modal
 
 Refer to [GitHub Pages](https://daxcore.github.io/mkdocs-obsidian-interactive-graph-plugin/) for a **demonstration** of the interactive graph in Material for MkDocs.
 
+![Interactive graph demo: hover highlights neighbours, clicking a node navigates, the modal shows the whole vault](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/assets/graph-demo.gif)
+
 [![Build Status](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/actions/workflows/ci.yml)
 [![PyPI Version](https://img.shields.io/pypi/v/mkdocs-obsidian-interactive-graph-plugin)](https://pypi.org/project/mkdocs-obsidian-interactive-graph-plugin/)
 [![PyPi Downloads](https://img.shields.io/pypi/dm/mkdocs-obsidian-interactive-graph-plugin.svg)](https://pypi.org/project/mkdocs-obsidian-interactive-graph-plugin/)

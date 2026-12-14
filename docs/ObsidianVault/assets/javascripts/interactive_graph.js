@@ -3,9 +3,22 @@ function draw_graph_sidebar(myChart, global=false) {
   draw_graph(myChart, global)
 }
 
-// draw graph in modal view
+// draw graph in modal view, spread out for the larger container
 function draw_graph_modal(myChart, global=true) {
-  draw_graph(myChart, global)
+  var _option = $.extend(true, {}, option);
+  // the force layout does not scale with the container size on its own,
+  // so without this the graph stays as dense as in the small sidebar
+  var el = myChart.getDom();
+  var width = el.clientWidth;
+  _option.series[0].zoom = 1;
+  _option.series[0].force = {
+    repulsion: Math.round(width),
+    edgeLength: Math.round(width / 5),
+    gravity: 0.08
+  };
+  // keep all titles readable, shift labels apart instead of hiding them
+  _option.series[0].labelLayout = { moveOverlap: 'shiftY' };
+  draw_graph(myChart, global, _option)
 }
 
 // add graph button next to light/dark mode switch if activated, but before search
@@ -37,8 +50,8 @@ function init_graph(params) {
 
 var myChart = init_graph();
 
-function draw_graph(myChart, global=true) {
-  var _option = $.extend(true, {}, option);
+function draw_graph(myChart, global=true, _option) {
+  _option = _option || $.extend(true, {}, option);
   if(!global) {
     _option.series[0].data = graph_nodes();
     _option.series[0].links = graph_links();

@@ -12,7 +12,7 @@ edit_uri: !ENV [EDIT_URI, 'blob/main/docs/ObsidianVault/']
 
 theme:
   name: material
-  language: de
+  language: en
   include_search_page: true
   palette:
     - scheme: default
