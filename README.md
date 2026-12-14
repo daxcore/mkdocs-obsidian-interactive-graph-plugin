@@ -121,6 +121,8 @@ graph: false
 ---
 ```
 
+The modal graph has a search field to filter pages by title.
+
 ### Graph JavaScript by Apache ECharts
 The bundled [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/javascripts/interactive_graph.js) and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/stylesheets/interactive_graph.css) can be copied into your documentation directory to customize them:
 

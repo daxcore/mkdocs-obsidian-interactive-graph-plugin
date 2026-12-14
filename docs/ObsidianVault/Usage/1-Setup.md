@@ -40,3 +40,5 @@ To keep a page out of the graph, add `graph: false` to its front matter:
 graph: false
 ---
 ```
+
+The modal graph has a search field to filter pages by title.

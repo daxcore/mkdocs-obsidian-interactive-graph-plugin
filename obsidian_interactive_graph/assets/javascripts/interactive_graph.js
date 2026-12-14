@@ -203,4 +203,31 @@ $('#graph_button').on('click', function (params) {
   });
   myChart = init_graph();
   draw_graph_modal(myChart);
+  $('<input id="graph_search" type="search" placeholder="Filter pages" autocomplete="off" aria-label="Filter pages">')
+    .appendTo('#modal_background');
+  var filter_timer = null;
+  $('#graph_search').on('input', function () {
+    var value = this.value;
+    clearTimeout(filter_timer);
+    filter_timer = setTimeout(function () { filter_graph(value); }, 120);
+  });
 });
+
+// show only nodes whose title contains `term`, and the links between them
+function filter_graph(term) {
+  term = (term || "").trim().toLowerCase();
+  var nodes = option.series[0].data;
+  var links = option.series[0].links;
+  if(term) {
+    var visible = {};
+    nodes = nodes.filter(function (node) {
+      var match = node.name.toLowerCase().indexOf(term) !== -1;
+      if(match) { visible[node.id] = true; }
+      return match;
+    });
+    links = links.filter(function (link) {
+      return visible[link.source] && visible[link.target];
+    });
+  }
+  myChart.setOption({ series: [{ data: nodes, links: links }] });
+}
