@@ -81,3 +81,43 @@ def test_assets_can_be_disabled(tmp_path):
     assert not (site / "assets" / "javascripts" / "interactive_graph.js").exists()
     index = (site / "index.html").read_text(encoding="utf-8")
     assert "interactive_graph.js" not in index
+
+
+def test_page_with_graph_false_is_hidden(tmp_path):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "index.md").write_text(
+        "# Home\n\n[[Visible]] and [[Hidden]]\n", encoding="utf-8"
+    )
+    (docs / "Visible.md").write_text("# Visible\n", encoding="utf-8")
+    (docs / "Hidden.md").write_text(
+        "---\ngraph: false\n---\n\n# Hidden\n", encoding="utf-8"
+    )
+
+    config = tmp_path / "mkdocs.yml"
+    config.write_text(
+        "site_name: Test Site\n"
+        "docs_dir: docs\n"
+        "plugins:\n"
+        "  - obsidian-interactive-graph\n",
+        encoding="utf-8",
+    )
+    site = tmp_path / "site"
+
+    result = subprocess.run(
+        [sys.executable, "-m", "mkdocs", "build", "-f", str(config), "-d", str(site)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+    graph = json.loads(
+        (site / "assets" / "javascripts" / "graph.json").read_text(encoding="utf-8")
+    )
+    assert {node["name"] for node in graph["nodes"]} == {"Home", "Visible"}
+    ids = {node["id"] for node in graph["nodes"]}
+    assert all(
+        link["source"] in ids and link["target"] in ids for link in graph["links"]
+    )
+

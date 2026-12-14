@@ -56,8 +56,9 @@ var myChart = init_graph();
 function draw_graph(myChart, global=true, _option) {
   _option = _option || $.extend(true, {}, option);
   if(!global) {
-    _option.series[0].data = graph_nodes();
-    _option.series[0].links = graph_links();
+    var local = graph_neighbourhood(graph_settings.depth || 1);
+    _option.series[0].data = local.nodes;
+    _option.series[0].links = local.links;
   }
   // draw the graph
   myChart.setOption(_option);
@@ -75,19 +76,34 @@ function draw_graph(myChart, global=true, _option) {
 
 var option;
 
-function graph_links() {
-  id = option.series[0].data.find(it => it.value === window.location.pathname).id;
-  return option.series[0].links.filter(it => it.source === id || it.target === id);
-}
+// nodes within `depth` links of the current page, and the links between them
+function graph_neighbourhood(depth) {
+  var data = option.series[0].data;
+  var links = option.series[0].links;
+  var current = data.find(it => it.value === window.location.pathname);
+  if(!current) {
+    return { nodes: [], links: [] };
+  }
 
-function graph_nodes() {
-  id = option.series[0].data.find(it => it.value === window.location.pathname).id;
-  links = option.series[0].links.filter(it => it.source === id || it.target === id);
-  ids = [];
-  links.forEach(function (link) {
-    ids.push(link.source, link.target);
-  });
-  return option.series[0].data.filter(it => [...new Set(ids)].includes(it.id));
+  var seen = {};
+  seen[current.id] = true;
+  var frontier = [current.id];
+  for(var hop = 0; hop < depth; hop++) {
+    var next = [];
+    links.forEach(function (link) {
+      var other = null;
+      if(frontier.indexOf(link.source) !== -1) { other = link.target; }
+      else if(frontier.indexOf(link.target) !== -1) { other = link.source; }
+      if(other === null) { return; }
+      if(!seen[other]) { seen[other] = true; next.push(other); }
+    });
+    frontier = next;
+  }
+
+  return {
+    nodes: data.filter(it => seen[it.id]),
+    links: links.filter(it => seen[it.source] && seen[it.target])
+  };
 }
 
 $.getJSON(document.currentScript.src + '/../graph.json', function (graph) {

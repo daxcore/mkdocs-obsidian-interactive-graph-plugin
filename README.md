@@ -106,11 +106,20 @@ plugins:
   - obsidian-interactive-graph:
       assets: true       # inject the bundled CSS/JS and libraries
       global: false      # sidebar shows only the current page's neighbourhood
+      depth: 1           # how many links to follow from the current page
       jquery_url: https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
       echarts_url: https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
 ```
 
 Set `assets: false` if you include the CSS/JS yourself. If a local `docs/.../assets/javascripts/interactive_graph.js` exists, the plugin uses it instead of the bundled one.
+
+To keep a page out of the graph, add `graph: false` to its front matter:
+
+```yaml
+---
+graph: false
+---
+```
 
 ### Graph JavaScript by Apache ECharts
 The bundled [`interactive_graph.js`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/javascripts/interactive_graph.js) and [`interactive_graph.css`](https://raw.githubusercontent.com/daxcore/mkdocs-obsidian-interactive-graph-plugin/main/obsidian_interactive_graph/assets/stylesheets/interactive_graph.css) can be copied into your documentation directory to customize them:

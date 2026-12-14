@@ -26,8 +26,17 @@ plugins:
   - obsidian-interactive-graph:
       assets: true       # inject the bundled CSS/JS and libraries
       global: false      # sidebar shows only the current page's neighbourhood
+      depth: 1           # how many links to follow from the current page
       jquery_url: https://fastly.jsdelivr.net/npm/jquery/dist/jquery.min.js
       echarts_url: https://fastly.jsdelivr.net/npm/echarts/dist/echarts.min.js
 ```
 
 Set `assets: false` if you include the CSS/JS yourself. A local `assets/javascripts/interactive_graph.js` in your documentation directory is detected and used instead of the bundled copy; see [[2-ECharts|ECharts]] for customizing the graph.
+
+To keep a page out of the graph, add `graph: false` to its front matter:
+
+```yaml
+---
+graph: false
+---
+```

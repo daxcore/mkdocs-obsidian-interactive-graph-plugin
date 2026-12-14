@@ -46,6 +46,10 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
             config_options.Type(bool, default=False),
         ),
         (
+            "depth",
+            config_options.Type(int, default=1),
+        ),
+        (
             "jquery_url",
             config_options.Type(str, default=DEFAULT_JQUERY_URL),
         ),
@@ -88,13 +92,15 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
     def collect_pages(self, nav: MkDocsNav, config: MkDocsConfig):
         for page in nav.pages:
             page.read_source(config=config)
+            meta = getattr(page, "meta", None) or {}
             self.nodes[self.get_page_path(page)] = {
                 "id": self.id,
                 "title": page.title,
                 "url": page.abs_url,
                 "symbolSize": 0,
                 "markdown": page.markdown,
-                "is_index": page.is_index
+                "is_index": page.is_index,
+                "in_graph": meta.get("graph", True) is not False,
             }
 
     def resolve_link(self, page_path: str, link: str, as_directory: bool) -> str:
@@ -168,14 +174,25 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
             self.nodes[target_page_path]["symbolSize"] = self.nodes[target_page_path].get("symbolSize", 1) + 1
 
     def create_graph_json(self, config: MkDocsConfig):
-        for i, (k, v) in enumerate(self.nodes.items()):
+        hidden = {
+            str(v["id"]) for v in self.nodes.values() if not v.get("in_graph", True)
+        }
+        for v in self.nodes.values():
+            if not v.get("in_graph", True):
+                continue
             node = {
-                "id": str(i),
+                "id": str(v["id"]),
                 "name": v["title"],
                 "symbolSize": v["symbolSize"],
                 "value": v["url"]
             }
             self.data["nodes"].append(node)
+
+        self.data["links"] = [
+            link
+            for link in self.data["links"]
+            if link["source"] not in hidden and link["target"] not in hidden
+        ]
 
         filename = os.path.join(config['site_dir'], 'assets', 'javascripts', 'graph.json')
         os.makedirs(os.path.dirname(filename), exist_ok=True)
@@ -229,7 +246,13 @@ class ObsidianInteractiveGraphPlugin(BasePlugin):
         return {key: option.default for key, option in self.config_scheme}
 
     def config_script(self) -> str:
-        settings = {"global": bool(self.option("global"))}
+        depth = self.option("depth")
+        if not isinstance(depth, int) or depth < 1:
+            depth = 1
+        settings = {
+            "global": bool(self.option("global")),
+            "depth": depth,
+        }
         return "window.INTERACTIVE_GRAPH = " + json.dumps(settings) + ";\n"
 
     def prepare_assets(self, config: MkDocsConfig):

@@ -115,7 +115,28 @@ def test_global_option_is_written_to_config_script():
     plugin.config = {"global": True}
 
     assert json.loads(plugin.config_script().split("=", 1)[1].strip().rstrip(";")) == {
-        "global": True
+        "global": True,
+        "depth": 1,
+    }
+
+
+def test_depth_option_is_written_to_config_script():
+    plugin = ObsidianInteractiveGraphPlugin()
+    plugin.config = {"depth": 2}
+
+    assert json.loads(plugin.config_script().split("=", 1)[1].strip().rstrip(";")) == {
+        "global": False,
+        "depth": 2,
+    }
+
+
+def test_invalid_depth_falls_back_to_one():
+    plugin = ObsidianInteractiveGraphPlugin()
+    plugin.config = {"depth": 0}
+
+    assert json.loads(plugin.config_script().split("=", 1)[1].strip().rstrip(";")) == {
+        "global": False,
+        "depth": 1,
     }
 
 
@@ -127,7 +148,44 @@ def test_create_config_js(tmp_path):
 
     config_file = tmp_path / "assets" / "javascripts" / "interactive_graph_config.js"
     text = config_file.read_text(encoding="utf-8")
-    assert json.loads(text.split("=", 1)[1].strip().rstrip(";")) == {"global": True}
+    assert json.loads(text.split("=", 1)[1].strip().rstrip(";")) == {
+        "global": True,
+        "depth": 1,
+    }
+
+
+def test_create_graph_json_skips_hidden_pages(tmp_path):
+    plugin = make_plugin()
+    plugin.nodes = {
+        "Example page/index": {
+            "id": 0,
+            "title": "Home",
+            "url": "/",
+            "symbolSize": 1,
+            "markdown": "",
+            "is_index": True,
+            "in_graph": True,
+        },
+        "Example page/Hidden": {
+            "id": 1,
+            "title": "Hidden",
+            "url": "/Hidden/",
+            "symbolSize": 1,
+            "markdown": "",
+            "is_index": False,
+            "in_graph": False,
+        },
+    }
+    plugin.data["links"] = [
+        {"source": "0", "target": "1"},
+    ]
+
+    plugin.create_graph_json({"site_dir": str(tmp_path)})
+
+    graph_file = tmp_path / "assets" / "javascripts" / "graph.json"
+    data = json.loads(graph_file.read_text(encoding="utf-8"))
+    assert [node["name"] for node in data["nodes"]] == ["Home"]
+    assert data["links"] == []
 
 
 
