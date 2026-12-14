@@ -30,6 +30,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+smoke = ["playwright"]
 
 [project.urls]
 Homepage = "https://github.com/daxcore/mkdocs-obsidian-interactive-graph-plugin"
@@ -50,3 +51,8 @@ obsidian_interactive_graph = [
 ]
 
 [tool.setuptools_scm]
+
+[tool.pytest.ini_options]
+markers = [
+  "smoke: renders a built site in a real browser (needs playwright)",
+]

@@ -27,9 +27,22 @@ jobs:
       - run: pip install -e ".[test]"
       - run: pytest
 
+  smoke:
+    name: Browser smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[test,smoke]"
+      - run: python -m playwright install --with-deps chromium
+      - run: pytest -m smoke
+
   build:
     name: Build plugin
-    needs: test
+    needs: [test, smoke]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

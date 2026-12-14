@@ -75,6 +75,20 @@ docker compose -f compose.yml -f compose.dev.yml up --build
 
 `compose.dev.yml` sets `DEV=ON`, which installs the plugin from the local checkout instead of PyPI. Without `DEV=ON` the image installs the released plugin from PyPI.
 
+### Tests
+```sh
+pip install -e ".[test]"
+pytest
+```
+
+The browser smoke test renders a built site and checks the graph and its search in real Chromium:
+
+```sh
+pip install -e ".[smoke]"
+python -m playwright install chromium
+pytest -m smoke
+```
+
 # Variant 3: Integrate into an existing MkDocs project
 Use this variant if you already have a MkDocs project and only want to add the plugin.
 
