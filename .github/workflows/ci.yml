@@ -11,7 +11,9 @@ permissions:
 jobs:
   test:
     name: Test plugin (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which has no Python 3.9 builds. 24.04 still
+    # ships them and keeps the minimum supported version covered.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
